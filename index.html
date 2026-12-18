@@ -225,7 +225,7 @@
   .game-bar{background:#151f2f;border-color:#2e3b52;box-shadow:0 6px 20px #0004}
   .score{color:#bae6fd}
   .gf-frame{width:100%;height:76vh;min-height:520px;border:1px solid #2e3b52;border-radius:14px;background:#0b1220;display:block}
-  .ext-wrap{width:100%;height:74vh;min-height:560px;overflow:hidden;border-radius:14px;background:#0b1220;position:relative}
+  .ext-wrap{width:min(100%,1280px,calc((100vh - 150px)*16/9));aspect-ratio:16/9;height:auto;min-height:0;margin:0 auto;overflow:hidden;border-radius:14px;background:#0b1220;position:relative;contain:layout paint size}
   .ext-frame{width:100%;height:100%;border:0;background:#0b1220;display:block}
   body.perf .ext-frame{width:100%;height:100%;transform:none}
   body.perf .ext-wrap{min-height:0}
@@ -238,6 +238,7 @@
   #playArea:fullscreen{display:flex;flex-direction:column;width:100vw;height:100vh;background:#070d18;padding:0;margin:0;overflow:hidden}
   #playArea:fullscreen .game-bar{border-radius:0;margin:0;padding:10px 16px;flex:0 0 auto}
   #playArea:fullscreen .stage{flex:1;min-height:0;height:auto;border-radius:0;border-left:0;border-right:0;border-bottom:0;padding:8px;overflow:auto}
+  #playArea:fullscreen .ext-wrap{width:100%;max-width:none;max-height:none;height:100%;aspect-ratio:auto;border-radius:0}
   #playArea:fullscreen .ext-frame,#playArea:fullscreen .gf-frame{height:100%;min-height:0;border-radius:0;border:0}
   #playArea:fullscreen canvas{max-height:calc(100vh - 74px)}
   .stage{
@@ -260,6 +261,20 @@
     .memory-grid{grid-template-columns:repeat(4,64px)}
     .mem-cell{width:64px;height:64px}
   }
+
+  @media (max-width:1400px) and (max-height:800px){
+    body{padding:8px;overflow:auto}
+    .game-bar{padding:7px 10px;margin-bottom:8px}
+    .stage{min-height:0;padding:8px}
+    .hub{gap:10px}
+    .blob{display:none}
+    .gf-frame{height:calc(100vh - 130px);min-height:0}
+  }
+  body.perf .blob{display:none}
+  body.perf canvas{image-rendering:auto}
+
+  .ext-frame.lowres{width:50%;height:50%;transform:scale(2);transform-origin:0 0;image-rendering:pixelated;will-change:transform}
+  .ext-frame.lowres75{width:66.667%;height:66.667%;transform:scale(1.5);transform-origin:0 0}
 </style>
 </head>
 <body>
@@ -536,7 +551,6 @@ document.addEventListener('fullscreenchange',()=>{ const b=document.getElementBy
 /* ================= Game Hub ================= */
 
 const ARCADE=[
-  {id:'2048',name:'2048',kind:'external',color:'#fbbf24',desc:'The original open-source 2048 by Gabriele Cirulli. MIT licensed on GitHub.',url:'https://hczhcz.github.io/2048/20ez/',tag:'MIT'},
   {id:'chess',name:'Chess',kind:'external',color:'#e2e8f0',desc:'Full chess against a JavaScript AI with adjustable difficulty. MIT licensed on GitHub.',url:'https://outblade.github.io/aggressor-chess-web/',tag:'MIT'},
   {id:'battleship',name:'Battleship',kind:'external',color:'#7dd3fc',desc:'Classic Battleship against the computer. Open-source web edition.',url:'https://gideonadeti.github.io/battleship/',tag:'Open Source'},
   {id:'pong',name:'Pong',kind:'external',color:'#a5b4fc',desc:'Retro Pong with single-player and multiplayer modes. MIT licensed on GitHub.',url:'https://makalin.github.io/Retro-Pong/',tag:'MIT'},
@@ -567,9 +581,38 @@ const ARCADE=[
   {id:'driftlands',name:'DRIFTLANDS',kind:'external',color:'#22d3ee',desc:'Open-source top-down rally game with handbrake drifts, timed laps, and alpine stages. MIT licensed on GitHub.',url:'https://deadover.github.io/DRIFTLANDS/',tag:'MIT Drift'},
   {id:'harbor-blackout',name:'Harbor Blackout',kind:'external',color:'#f87171',desc:'Self-contained 3D browser FPS built with Three.js, with procedural textures and audio. MIT licensed on GitHub.',url:'https://topway-ai.github.io/harbor-blackout/',tag:'3D FPS'},
   {id:'plasma-forks',name:'Plasma Forks',kind:'external',color:'#22d3ee',desc:'Sci-fi 3D FPS: battle killer robots with a powerful fork gun. MIT licensed on GitHub.',url:'https://astronoit.github.io/FPS-GAME/',tag:'3D FPS'},
-  {id:'rideline',name:'RIDELINE',kind:'external',color:'#fb923c',desc:'Browser-based 3D motorcycle riding simulator with superbike physics and cockpit view. MIT licensed on GitHub.',url:'https://jedix420.github.io/rideline/',tag:'3D Motorcycle'},
-  {id:'city-drive',name:'3D City Drive',kind:'external',color:'#60a5fa',desc:'Drive a 3D car through a real map of almost any city. MIT licensed on GitHub.',url:'https://yourplace3d.github.io/3dcity-games/',tag:'3D Driving'},
-  {id:'redline',name:'Redline',kind:'external',color:'#f43f5e',desc:'Open-source 3D car builder with racing, drifting, stunts, and multiplayer. MIT licensed on GitHub.',url:'https://squarejumper.com/RacingGame/',tag:'3D Driving'}
+  {id:'hextris',name:'Hextris',kind:'external',color:'#f472b6',desc:'Fast-paced hexagonal puzzle with swipe and tap controls. MIT licensed on GitHub.',url:'https://hextris.github.io/',tag:'Mobile Puzzle'},
+  {id:'blockfall',name:'Blockfall',kind:'external',color:'#38bdf8',desc:'Responsive falling-block puzzle with touch buttons and keyboard support. MIT licensed on GitHub.',url:'https://mpirescarvalho.github.io/react-tetris/',tag:'Mobile Puzzle'},
+  {id:'match3d',name:'Match-3D',kind:'external',color:'#c084fc',desc:'Columns-inspired 3D match-three game with mouse, keyboard, and touch controls. MIT licensed on GitHub.',url:'https://fecolinhares.github.io/match-3djs/',tag:'Mobile Match-3'},
+  {id:'memory-match',name:'Memory Match',kind:'external',color:'#4ade80',desc:'Flip cards and clear the board in this touch-friendly memory game. MIT licensed on GitHub.',url:'https://bytenimble.github.io/free-html5-games/games/memory-match/',tag:'Mobile Memory'},
+  {id:'tic-tac-toe',name:'Tic-Tac-Toe',kind:'external',color:'#fbbf24',desc:'Classic Tic-Tac-Toe against an unbeatable minimax opponent. Touch-friendly and MIT licensed.',url:'https://bytenimble.github.io/free-html5-games/games/tic-tac-toe/',tag:'Mobile Strategy'},
+  {id:'block-drop',name:'Block Drop',kind:'external',color:'#818cf8',desc:'Falling-block puzzle with wall kicks, line clears, and mobile touch controls. MIT licensed on GitHub.',url:'https://bytenimble.github.io/free-html5-games/games/block-drop/',tag:'Mobile Puzzle'},
+  {id:'paddle-duel',name:'Paddle Duel',kind:'external',color:'#5eead4',desc:'Pong-style duel with touch dragging and a computer opponent. MIT licensed on GitHub.',url:'https://bytenimble.github.io/free-html5-games/games/paddle-duel/',tag:'Mobile Arcade'},
+  {id:'burrow-bop',name:'Burrow Bop',kind:'external',color:'#fbbf24',desc:'Fast whack-a-mole game with touch targets and rising difficulty. MIT licensed on GitHub.',url:'https://bytenimble.github.io/free-html5-games/games/burrow-bop/',tag:'Mobile Reflex'},
+  {id:'sprint-bot',name:'Sprint Bot',kind:'external',color:'#38bdf8',desc:'Endless runner with jump and duck touch controls and increasing speed. MIT licensed on GitHub.',url:'https://bytenimble.github.io/free-html5-games/games/sprint-bot/',tag:'Mobile Runner'},
+  {id:'maze-dash',name:'Maze Dash',kind:'external',color:'#4ade80',desc:'Race through randomly generated mazes with swipe controls and a timer. MIT licensed on GitHub.',url:'https://bytenimble.github.io/free-html5-games/games/maze-dash/',tag:'Mobile Maze'},
+  {id:'gem-swap',name:'Gem Swap',kind:'external',color:'#c084fc',desc:'Touch-friendly match-three puzzle with cascades and refills. MIT licensed on GitHub.',url:'https://bytenimble.github.io/free-html5-games/games/gem-swap/',tag:'Mobile Match-3'},
+  {id:'slide-15',name:'Slide 15',kind:'external',color:'#818cf8',desc:'Classic sliding tile puzzle with tap controls and move counting. MIT licensed on GitHub.',url:'https://bytenimble.github.io/free-html5-games/games/slide-15/',tag:'Mobile Puzzle'},
+  {id:'buzzer-hoops',name:'Buzzer Hoops',kind:'external',color:'#fb7185',desc:'Timed basketball shootout with swipe-to-shoot physics. MIT licensed on GitHub.',url:'https://bytenimble.github.io/free-html5-games/games/buzzer-hoops/',tag:'Mobile Sports'},
+  {id:'word-search',name:'Word Search',kind:'external',color:'#5eead4',desc:'Drag-to-select word search with touch support and multiple puzzles. MIT licensed on GitHub.',url:'https://bytenimble.github.io/free-html5-games/games/word-search/',tag:'Mobile Word'},
+  {id:'pacman',name:'Pac-Man',kind:'external',color:'#facc15',desc:'Accurate open-source Pac-Man remake with swipe controls for mobile. GPL licensed on GitHub.',url:'https://masonicGIT.github.io/pacman/',tag:'Mobile Arcade'},
+  {id:'doodle-jump',name:'Doodle Jump',kind:'external',color:'#4ade80',desc:'Bounce up endless platforms in this open-source Doodle Jump clone. Touch and keyboard controls.',url:'https://mickgroth.github.io/doodle-jump-game/',tag:'Mobile Jumper'},
+  {id:'bubble-shooter',name:'Bubble Shooter',kind:'external',color:'#38bdf8',desc:'Aim, shoot, and match three or more bubbles in this touch-friendly open-source version.',url:'https://bodhiprotocol.github.io/bubble-shooter/',tag:'Mobile Puzzle'},
+  {id:'chrome-dino',name:'Chrome Dino',kind:'external',color:'#94a3b8',desc:'Remake of the Chrome offline dinosaur runner. MIT licensed on GitHub.',url:'https://chrisdothtml.github.io/chrome-dino/',tag:'MIT Runner'},
+  {id:'wordle',name:'Wordle',kind:'external',color:'#4ade80',desc:'Wordle-style game: guess the 5-letter word in 6 tries. MIT licensed on GitHub.',url:'https://jucish2019-a11y.github.io/wordle',tag:'MIT Word'},
+  {id:'space-invaders',name:'Space Invaders',kind:'external',color:'#a78bfa',desc:'Retro Space Invaders clone in vanilla JavaScript and Canvas. MIT licensed on GitHub.',url:'https://stonedhawk.github.io/space-invaders/',tag:'MIT Arcade'},
+  {id:'pitch-duel',name:'Pitch Duel Football',kind:'external',color:'#22c55e',desc:'One-on-one football with keepers, referee, cards and penalty shoot-outs. Local 2-player or vs bot. MIT licensed.',url:'https://matdata-eu.github.io/game-football-duel/',tag:'MIT Football'},
+  {id:'openworld-blocks',name:'OpenWorld Blocks',kind:'external',color:'#f59e0b',desc:'Open-source voxel sandbox: infinite terrain, building, day/night, saves. MIT licensed.',url:'https://jairemanuels.github.io/openworld-blocks/',tag:'MIT 3D Sandbox'},
+  {id:'touchline',name:'Touchline Soccer',kind:'external',color:'#16a34a',desc:'Fast six-a-side arcade soccer with vanilla JS. MIT licensed.',url:'https://ctbot000.github.io/soccer-game/',tag:'MIT Football'},
+  {id:'career-legend',name:'Career Legend',kind:'external',color:'#eab308',desc:'Soccer career simulator: start in an academy and play a whole career. MIT licensed.',url:'https://randomprojects1234.github.io/career-legend/',tag:'MIT Football Sim'},
+  {id:'aiba-battle',name:'aiBA Percent Battle',kind:'external',color:'#f97316',desc:'Cyberpunk 3D basketball shooting game. MIT source code.',url:'https://opstiger.github.io/aiba-percent-battle/',tag:'MIT 3D Basketball'},
+  {id:'underneath',name:'Underneath',kind:'external',color:'#a3e635',desc:'Idle game about hidden worlds that keep working while nobody watches. MIT licensed.',url:'https://mundaplus.github.io/Underneath/',tag:'MIT Idle'},
+  {id:'neon-clicker',name:'Neon Clicker',kind:'external',color:'#22d3ee',desc:'Neon clicker/idle game with upgrades, pets, missions and prestige. MIT licensed.',url:'https://milesden.github.io/clicker-game/',tag:'MIT Clicker'},
+  {id:'speed-run-heaven',name:'Speed Run Heaven',kind:'external',color:'#fbbf24',desc:'Free incremental browser game. Code and text MIT licensed.',url:'https://theguysaccount.github.io/speed-run-heaven-civic-game/',tag:'MIT Incremental'},
+  {id:'worldwar2',name:'World War 2',kind:'external',color:'#84cc16',desc:'Global WW2 strategy game. GPL-3.0 licensed, linked from its own GitHub Pages site.',url:'https://gustavlindberg99.github.io/WorldWar2/',tag:'GPL WW2 Strategy'},
+  {id:'frontfall',name:'Frontfall',kind:'external',color:'#ef4444',desc:'Real-time territory strategy with a Europe map, bots, alliances and 13 maps. MIT licensed.',url:'https://nclsmgr.com/frontfall',tag:'MIT Strategy'},
+  {id:'turbo-kart-rush',name:'Turbo Kart Rush',kind:'external',color:'#f43f5e',desc:'Arcade kart racer in the spirit of Mario Kart, built with Three.js. MIT licensed.',url:'https://bridge-mind.github.io/turbo-kart-rush/',tag:'MIT 3D Kart Racer'},
+  {id:'bash-fighter',name:'Bash Fighter',kind:'external',color:'#8b5cf6',desc:'Open-source platform fighter in the Super Smash style, with up to 20 players online. AGPL-3.0 licensed.',url:'https://bashfighter.com/',tag:'AGPL Platform Fighter'},
 ];
 let arcadeRendered=false;
 function cardArt(kind,color,id,name){
@@ -780,6 +823,10 @@ function setPerfMode(on){
   if(b) b.textContent=on?'⚡ Performance: ON':'⚡ Performance';
 }
 document.getElementById('perfBtn').onclick=()=>setPerfMode(!document.body.classList.contains('perf'));
+function __lowEnd(){
+  const mem=navigator.deviceMemory||4, cores=navigator.hardwareConcurrency||4;
+  return mem<=4||cores<=4||Math.min(screen.width,screen.height)<=800;
+}
 function isChromebook(){
   const ua=navigator.userAgent||'';
   const platform=(navigator.userAgentData&&navigator.userAgentData.platform)||'';
@@ -787,7 +834,7 @@ function isChromebook(){
 }
 try{
   const saved=localStorage.getItem('arcadePerfMode');
-  if(saved==='1'||(saved===null&&isChromebook())) setPerfMode(true);
+  if(saved==='1'||(saved===null&&(isChromebook()||__lowEnd()))) setPerfMode(true);
   if(isChromebook()&&saved===null){ gameScore.textContent='Chromebook detected · Performance ON'; }
 }catch(e){ if(isChromebook()) setPerfMode(true); }
 function renderArcade(){
@@ -2109,7 +2156,10 @@ function startExternal(g){
   const best=getBest(g.id);
   gameScore.textContent=(g.tag||'Open Source')+(best?' · Best: '+best:'');
   enterGameFullscreen();
-  mount.innerHTML='<div style="width:100%"><div class="ext-wrap"><iframe class="ext-frame" src="'+g.url+'" title="'+g.name+'" loading="eager" allow="fullscreen; autoplay; gamepad; microphone; camera" referrerpolicy="no-referrer-when-downgrade"></iframe></div><div class="ext-note">Runs inside this tab · <a href="'+g.url+'" target="_blank" rel="noopener">Open in a new tab</a> if the game blocks embedding. Use ⚡ Performance mode on low-end Chromebooks.</div></div>';
+  const HEAVY3D=['harbor-blackout','plasma-forks','neon-drift','turbo-tour','neon-night','driftlands','turbo-kart-rush','frontfall','openworld-blocks','aiba-battle','backrooms','last-shift','desperation','ai-horror','doodles'];
+  const lowCls=HEAVY3D.includes(g.id)?' lowres':'';
+  const customStyle=g.id==='driftlands'?' style="width:40%;height:40%;transform:scale(2.5);transform-origin:0 0"':'';
+  mount.innerHTML='<div style="width:100%"><div class="ext-wrap"><iframe class="ext-frame'+lowCls+'"'+customStyle+' src="'+g.url+'" title="'+g.name+'" loading="lazy" importance="low" allow="fullscreen; autoplay; gamepad; microphone; camera" referrerpolicy="no-referrer-when-downgrade"></iframe></div><div class="ext-note">Runs inside this tab · <a href="'+g.url+'" target="_blank" rel="noopener">Open in a new tab</a> if the game blocks embedding. 3D games render at half resolution for speed.</div></div>';
 }
 
 
@@ -2126,7 +2176,14 @@ function __fpsLoop(now){
   }
   requestAnimationFrame(__fpsLoop);
 }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ __fpsLast=performance.now(); __fpsFrames=0; } });
 requestAnimationFrame(__fpsLoop);
+
+/* ===== Chromebook 311 (1366x768) tuning ===== */
+try{
+  if(window.devicePixelRatio>1){ document.documentElement.style.setProperty('--dpr-cap','1'); }
+  document.querySelectorAll('canvas').forEach(c=>{ c.style.imageRendering='auto'; });
+}catch(e){}
 
 </script>
 </body>
